@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Applicant Registration</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: #2d3748;
+    }
+
+    h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; color: #4a5568; }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.8rem 2rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      margin-bottom: 2rem;
+    }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 1.2rem; }
+
+    label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .4rem; }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: .6rem .9rem;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color .2s;
+    }
+
+    input:focus { outline: none; border-color: #667eea; }
+
+    .error { color: #e53e3e; font-size: .8rem; margin-top: .3rem; }
+
+    button[type="submit"] {
+      background: #667eea;
+      color: #fff;
+      border: none;
+      padding: .7rem 1.8rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    button[type="submit"]:hover { background: #5a67d8; }
+
+    /* ── Alert ── */
+    .alert-success {
+      background: #c6f6d5;
+      border-left: 4px solid #38a169;
+      border-radius: 8px;
+      padding: .9rem 1.2rem;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
+    /* ── Table ── */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+
+    thead tr { background: #667eea; color: #fff; }
+
+    th, td { padding: .75rem 1rem; text-align: left; }
+
+    tbody tr:nth-child(even) { background: #f7fafc; }
+    tbody tr:hover           { background: #ebf4ff; }
+
+    .badge {
+      display: inline-block;
+      background: #ebf8ff;
+      color: #2b6cb0;
+      padding: .15rem .6rem;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    .no-data { text-align: center; color: #a0aec0; padding: 1.5rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>📋 Applicant Registration</h1>
+
+  <!-- Success flash message -->
+  <div class="alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+  <!-- ── Registration Form ── -->
+  <div class="card">
+    <h2>Register New Applicant</h2>
+
+    <form th:action="@{/register}" th:object="${applicant}" method="post">
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Ada Lovelace"/>
+        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" th:field="*{email}" placeholder="e.g. ada@example.com"/>
+        <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+      </div>
+
+      <button type="submit">Register</button>
+
+    </form>
+  </div>
+
+  <!-- ── Registered Applicants Table ── -->
+  <div class="card">
+    <h2>Registered Applicants
+      <span class="badge" th:text="${applicants.size()} + ' total'"></span>
+    </h2>
+
+    <table th:if="${not #lists.isEmpty(applicants)}">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="a, stat : ${applicants}">
+          <td th:text="${stat.count}"></td>
+          <td th:text="${a.name}"></td>
+          <td th:text="${a.email}"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="no-data" th:if="${#lists.isEmpty(applicants)}">
+      No applicants registered yet. Be the first! 🚀
+    </p>
+  </div>
+
+</div>
+</body>
+</html>
